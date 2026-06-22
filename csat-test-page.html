@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSAT - Página de teste</title>
+<style>
+  body {
+    font-family: -apple-system, Roboto, Arial, sans-serif;
+    margin: 0;
+    padding: 24px;
+    background: #fafafa;
+    color: #222;
+  }
+  h1 { font-size: 18px; }
+  p { font-size: 14px; color: #555; }
+  button {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #btn-close   { background: #2e7d32; color: white; }
+  #btn-error   { background: #c62828; color: white; }
+  #btn-load    { background: #1565c0; color: white; }
+  #btn-noop    { background: #e0e0e0; color: #333; }
+  #log {
+    margin-top: 20px;
+    font-size: 12px;
+    color: #888;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+</style>
+</head>
+<body>
+
+<h1>🧪 Página de teste — CSAT postMessage</h1>
+<p>
+  Esta página simula o comportamento da pesquisa real. Cada botão dispara
+  <code>window.parent.postMessage({ type: ... }, '*')</code>, exatamente como o
+  Ionic espera receber hoje (<code>csat-survey-modal.service.ts</code>).
+</p>
+
+<button id="btn-load">Simular evento "load"</button>
+<button id="btn-close">Simular evento "close" (finalizar pesquisa)</button>
+<button id="btn-error">Simular evento "error"</button>
+<button id="btn-noop">Enviar mensagem sem "type" (deve ser ignorada)</button>
+
+<div id="log"></div>
+
+<script>
+  function send(payload) {
+    log('Enviando: ' + JSON.stringify(payload));
+    // '*' no destino porque não sabemos a origem do app que está hospedando;
+    // o lado nativo (KMP) é quem valida a origem de quem ENVIA, não o destino.
+    window.parent.postMessage(payload, '*');
+  }
+
+  function log(msg) {
+    var el = document.getElementById('log');
+    el.textContent = new Date().toLocaleTimeString() + '  ' + msg + '\n' + el.textContent;
+  }
+
+  document.getElementById('btn-load').addEventListener('click', function () {
+    send({ type: 'load' });
+  });
+
+  document.getElementById('btn-close').addEventListener('click', function () {
+    send({ type: 'close' });
+  });
+
+  document.getElementById('btn-error').addEventListener('click', function () {
+    send({ type: 'error', error: 'Falha simulada de carregamento' });
+  });
+
+  document.getElementById('btn-noop').addEventListener('click', function () {
+    send({ foo: 'bar' });
+  });
+
+  log('Página carregada. Origem desta página: ' + window.location.origin);
+</script>
+
+</body>
+</html>
